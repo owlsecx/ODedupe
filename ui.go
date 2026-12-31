@@ -12,7 +12,7 @@ const (
 	SUITE   = "Owl Dedupe Suite"
 	TAGLINE = "Duplicate File Hunter"
 	SUBLINE = "Scan · Verify · Fuzzy · Hardlink-aware · Plan · Baseline · Grade"
-	VERSION = "1.0"
+	VERSION = "2.0.0"
 	AUTHOR  = "khaled.s.haddad"
 	WEBSITE = "owlsec.org"
 )

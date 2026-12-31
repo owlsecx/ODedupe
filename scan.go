@@ -5,6 +5,7 @@ import (
 	"crypto/sha1"
 	"crypto/sha256"
 	"encoding/hex"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -134,6 +135,9 @@ func hashFileHead(path, algo string) (string, error) {
 // ---------------------------------------------------------------------------
 
 func collectFiles(cfg scanConfig) ([]*fileRec, []string, error) {
+	if err := checkRoot(cfg.root); err != nil {
+		return nil, nil, err
+	}
 	var recs []*fileRec
 	var warns []string
 	walkFn := func(path string, d os.DirEntry, err error) error {
@@ -243,7 +247,31 @@ type scanResult struct {
 	linked     int        // copies that already share an inode with another copy
 }
 
+// checkRoot refuses what cannot be scanned: without it a typing error in the
+// path looks like a tree without any duplicate.
+func checkRoot(root string) error {
+	info, err := os.Stat(root)
+	if err != nil {
+		return err
+	}
+	if !info.IsDir() {
+		return fmt.Errorf("%s: not a directory", root)
+	}
+	d, err := os.Open(root)
+	if err != nil {
+		return err
+	}
+	defer d.Close()
+	if _, err = d.Readdirnames(1); err != nil && err != io.EOF {
+		return err
+	}
+	return nil
+}
+
 func runScan(cfg scanConfig) (*scanResult, error) {
+	if err := checkRoot(cfg.root); err != nil {
+		return nil, err
+	}
 	start := time.Now()
 	if cfg.workers < 1 {
 		cfg.workers = 1

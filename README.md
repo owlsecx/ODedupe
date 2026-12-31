@@ -4,16 +4,16 @@
 Scan · Verify · Fuzzy · Hardlink-aware · Plan · Baseline · Grade</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-OCore-0a0a0a?style=flat-square&labelColor=b30000" alt="Category OCore"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Go 1.22+"/>
-  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-OCore-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/ODedupe/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/ODedupe/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -75,6 +75,8 @@ single file is touched. That is ODedupe.
 - **Reports** as `txt`, `md`, `json`, `csv` or `sarif`
 - **Interactive menu** with an in-app help page, a demo and a self-test
 - Standard library only — no third-party modules, a single static binary
+- **HTML report** — one self-contained page, the ending of `--output` decides the format
+- **No grade for nothing** — a missing or unreadable folder is an error
 
 ---
 
@@ -88,7 +90,7 @@ single file is touched. That is ODedupe.
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `ODedupe` from the
-[v1.0 release](https://github.com/owlsecx/ODedupe/releases/tag/v1.0):
+[v2.0.0 release](https://github.com/owlsecx/ODedupe/releases/tag/v2.0.0):
 
 ```bash
 chmod +x ODedupe
@@ -132,6 +134,8 @@ ODedupe --path ~/Pictures --ext-stats --dir-stats --histogram
 
 # see it work on synthetic temp files
 ODedupe --demo
+
+ODedupe --path ~/Downloads --output dups.html        # page with all groups
 ```
 
 Run `ODedupe --help` for every flag.
@@ -158,6 +162,7 @@ reference.go   duplicate-prone file-type guidance and health card
 tui.go         interactive menu and screens
 help.go        in-app help pages
 selftest.go    demo and built-in self-tests
+html.go, htmlreport.go   HTML report
 ```
 
 ---

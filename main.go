@@ -63,7 +63,7 @@ func usage() {
 		"--script FILE      write a reviewable shell script (each action cmp-guarded)",
 	})
 	printHelpSection("REPORTING", []string{
-		"--format FMT       txt|md|json|csv|sarif (default txt)",
+		"--format FMT       txt|md|json|csv|sarif|html (default: by the ending of --output)",
 		"--output FILE      write report to FILE (default stdout)",
 		"--no-color         disable ANSI colour",
 	})
@@ -134,7 +134,7 @@ func main() {
 	fs.StringVar(&strategy, "strategy", "keep-oldest", "")
 	fs.StringVar(&moveDir, "move-dir", "", "")
 	fs.StringVar(&script, "script", "", "")
-	fs.StringVar(&format, "format", "txt", "")
+	fs.StringVar(&format, "format", "", "")
 	fs.StringVar(&output, "output", "", "")
 	fs.BoolVar(&nocolor, "no-color", false, "")
 	fs.BoolVar(&demo, "demo", false, "")
@@ -165,6 +165,12 @@ func main() {
 	if nocolor {
 		noColor = true
 	}
+	if f, err := chooseFormat(format, output); err != nil {
+		errMsg(err.Error())
+		os.Exit(2)
+	} else {
+		format = f
+	}
 	switch {
 	case *referenceF:
 		banner()
@@ -186,6 +192,12 @@ func main() {
 			cfg.minSize = 1
 		}
 		cfg.maxSize = parseSize(maxSize)
+		switch strings.ToLower(algo) {
+		case "sha256", "sha1", "md5":
+		default:
+			errMsg("--algo must be sha256, sha1 or md5")
+			os.Exit(2)
+		}
 		cfg.algo = algo
 		cfg.workers = workers
 		cfg.includeHid = hidden
@@ -243,6 +255,10 @@ func main() {
 			errMsg(err.Error())
 			os.Exit(1)
 		}
+		if res.total == 0 {
+			errMsg("nothing to compare: no file under " + path + " fits the options")
+			os.Exit(1)
+		}
 		rep := buildReport(res)
 		if *extStatsF {
 			for i, s := range extensionStats(res) {
@@ -297,6 +313,10 @@ func main() {
 			}
 		}
 		if plan != "" {
+			if plan != "move" && plan != "delete" && plan != "hardlink" {
+				errMsg("--plan must be delete, hardlink or move")
+				os.Exit(2)
+			}
 			if plan == "move" && moveDir == "" {
 				errMsg("--plan move requires --move-dir DIR")
 				os.Exit(2)
@@ -307,8 +327,9 @@ func main() {
 			if script != "" {
 				if err := os.WriteFile(script, []byte(writePlanScript(pl)), 0755); err != nil {
 					errMsg(err.Error())
+					os.Exit(1)
 				} else {
-					okMsg("wrote reviewable plan script to " + script)
+					fmt.Fprintln(os.Stderr, "wrote reviewable plan script to "+script)
 				}
 			}
 		}
@@ -319,14 +340,14 @@ func main() {
 			if err := os.WriteFile(*groupsJSONF, []byte(exportGroupsJSON(res)), 0644); err != nil {
 				errMsg(err.Error())
 			} else {
-				okMsg("wrote group JSON to " + *groupsJSONF)
+				fmt.Fprintln(os.Stderr, "wrote group JSON to "+*groupsJSONF)
 			}
 		}
 		if *groupsCSVF != "" {
 			if err := os.WriteFile(*groupsCSVF, []byte(exportGroupsCSV(res)), 0644); err != nil {
 				errMsg(err.Error())
 			} else {
-				okMsg("wrote group CSV to " + *groupsCSVF)
+				fmt.Fprintln(os.Stderr, "wrote group CSV to "+*groupsCSVF)
 			}
 		}
 		for _, rc := range recommendations(res) {
